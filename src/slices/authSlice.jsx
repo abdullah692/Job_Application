@@ -119,6 +119,26 @@ export const getJobSeekerResumes = createAsyncThunk(
 );
 
 
+
+export const getAppliedApplications = createAsyncThunk(
+  'auth/getAppliedApplications',
+  async (_, { rejectWithValue }) => {
+    try {
+      debugger
+      const response = await axiosInstance.get(
+        "/api/applicant/getall")
+      console.log('Api Resaaaaaaaaaxxxxxxx', response)
+      return response?.data
+    } catch (error) {
+      if (error.response && error.response.data)
+        return rejectWithValue(error.message); // Handle other errors (e.g., network)
+    }
+
+  }
+);
+
+
+//Delete Job Seeker Application By Employer
 export const deleteJobSeekerByEmployer = createAsyncThunk(
   'auth/deleteJobSeekerByEmployer',
   async (id, { rejectWithValue }) => {
@@ -136,6 +156,28 @@ export const deleteJobSeekerByEmployer = createAsyncThunk(
 
   }
 );
+
+//Delete Applied Application By Job Seeker
+
+export const deleteJobSeekerApplication = createAsyncThunk(
+  'auth/deleteJobSeekerApplication',
+  async (id, { rejectWithValue }) => {
+    try {
+      debugger
+      const response = await axiosInstance.delete(
+        `/api/deleteJobSeeker/${id}`);
+      return response?.data
+    } catch (error) {
+      if (error.response && error.response.data) {
+        return rejectWithValue(error.response.data.message); // Pass error message
+      }
+      return rejectWithValue(error.message) // Handle other errors (e.g., network)
+    }
+
+  }
+);
+
+
 
 
 
