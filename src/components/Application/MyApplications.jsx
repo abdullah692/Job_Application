@@ -59,19 +59,19 @@ const MyApplications = () => {
     }
   };
 
-  const handleStatus = (id, status) => {
+  const handleStatus = (id, applicationStatus) => {
     debugger
     try {
       setUpdatingStatusId(id);
       dispatch(
-        updateJobStatus({ id, status })
+        updateJobStatus({ id, applicationStatus })
       ).unwrap()
         .then((x) => {
           if (x.success === true) {
             setApplications((prev) =>
               prev.map((application) =>
                 application._id === id
-                  ? { ...application, applicationStatus: status }
+                  ? { ...application, applicationStatus: applicationStatus }
                   : application
               )
             );
