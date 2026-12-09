@@ -258,7 +258,7 @@ export const postJob = createAsyncThunk(
 
 
 
-
+//----------Update Job--------------------------------------------------------
 
 export const updateJobByJobId = createAsyncThunk(
   'auth/updateJobByJobId',
@@ -279,6 +279,25 @@ export const updateJobByJobId = createAsyncThunk(
   }
 );
 
+
+//--------------------------Update Job Status-----------------------------------------------
+
+export const updateJobStatus = createAsyncThunk(
+  'auth/updateJobStatus',
+  async ({id, status} , { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.patch(
+        `/api/applicationStatusUpdated/${id}`, status);
+      return response?.data
+    } catch (error) {
+      if (error.response && error.response.data) {
+        return rejectWithValue(error.response.data.message); // Pass error message
+      }
+      return rejectWithValue(error.message) // Handle other errors (e.g., network)
+    }
+
+  }
+);
 
 
 

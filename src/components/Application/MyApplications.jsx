@@ -5,15 +5,22 @@ import { useSelector, useDispatch } from "react-redux";
 import { ClipLoader } from "react-spinners";
 
 import { RiProfileLine } from "react-icons/ri";
-import { getJobSeekerResumes, getAppliedApplications, deleteJobSeekerByEmployer, deleteJobSeekerApplication } from "../../slices/authSlice";
+import {
+  getJobSeekerResumes
+  , getAppliedApplications
+  , deleteJobSeekerByEmployer
+  , deleteJobSeekerApplication,
+  updateJobStatus
+} from "../../slices/authSlice";
 
 
 const MyApplications = () => {
   // const { user } = useContext(Context);
   const [applications, setApplications] = useState([]);
-  const [modalOpen, setModalOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
+  const [updatingStatusId, setUpdatingStatusId] = useState(null);
+
 
   const { isAuthorized, user } = useSelector((state) => state.auth)
   const isEmployer = user?.role === "Employer";
@@ -52,6 +59,38 @@ const MyApplications = () => {
     }
   };
 
+  const handleStatus = (id, status) => {
+    debugger
+    try {
+      setUpdatingStatusId(id);
+      dispatch(
+        updateJobStatus({ id, status })
+      ).unwrap()
+        .then((x) => {
+          if (x.success === true) {
+            setApplications((prev) =>
+              prev.map((application) =>
+                application._id === id
+                  ? { ...application, applicationStatus: status }
+                  : application
+              )
+            );
+
+            setUpdatingStatusId(null);
+
+          }
+        })
+        .catch((error) => {
+          toast.error(error);
+          setUpdatingStatusId(null);
+        });
+    } catch (error) {
+      console.log("error", error);
+      toast.error(error);
+      setUpdatingStatusId(null);
+    }
+  };
+
 
 
 
@@ -65,7 +104,6 @@ const MyApplications = () => {
         .then((x) => {
           if (x.success === true) {
             toast.success(x.message);
-
             setApplications((prev) =>
               prev.filter((application) => application._id !== id)
             );
@@ -237,7 +275,8 @@ const MyApplications = () => {
 
                             <select
                               defaultValue={element.applicationStatus || "Pending"}
-                              className={`rounded-lg border px-3 py-2 text-xs font-semibold outline-none transition focus:ring-1 focus:ring-[#1D2084]
+                              onChange={(e) => handleStatus(element._id, e.target.value)}
+                              className={`rounded-lg border px-3 py-2 text-xs font-semibold outline-none transition  
                                 ${element.applicationStatus === "Accepted"
                                   ? "border-green-200 bg-green-50 text-green-700"
                                   : element.applicationStatus === "Rejected"
@@ -252,6 +291,10 @@ const MyApplications = () => {
                               <option value="Accepted">Accepted</option>
                               <option value="Rejected">Rejected</option>
                             </select>
+
+                            {updatingStatusId === element._id && (
+                              <ClipLoader size={14} color="#1D2084" />
+                            )}
                           </div>
 
                         </div>
